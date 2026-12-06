@@ -1,0 +1,22 @@
+body {
+    background: #121212;
+    color: white;
+    font-family: Arial, sans-serif;
+    padding: 40px;
+}
+
+input, button {
+    padding: 12px;
+    border-radius: 6px;
+    border: none;
+}
+
+button {
+    background: #2563eb;
+    color: white;
+    cursor: pointer;
+}
+
+li {
+    padding: 10px;
+}

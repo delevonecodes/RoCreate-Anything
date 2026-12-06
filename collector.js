@@ -24,11 +24,11 @@ async function main() {
     const Id = 2753915549; // Replace with your desired placeId
     const universeId = await getUniverseId(Id);
     const gameData = await getGameData(universeId);
-    const paragraphElement = document.getElementById("data");
-    paragraphElement.textContent = `Name: ${gameData[0].name}`;
+    // const paragraphElement = document.getElementById("data");
+    // paragraphElement.textContent = `Name: ${gameData[0].name}`;
     console.log(gameData);
 }
 
 
-document.querySelector("button").addEventListener("click", main);
-// main().catch(error => console.error(error));
+// document.querySelector("button").addEventListener("click", main);
+main().catch(error => console.error(error));
