@@ -5,7 +5,9 @@ const links = [
     { to: "/", label: "Home", icon: "⌂" },
     { to: "/top", label: "Top Games", icon: "★" },
     { to: "/trending", label: "Trending", icon: "↗" },
-    { to: "/player", label: "Player Lookup", icon: "☺" }
+    { to: "/earning", label: "Top Earning", icon: "💲" },
+    { to: "/player", label: "Player Lookup", icon: "☺" },
+    { to: "/groups", label: "Group Lookup", icon: "👥" }
 ];
 
 export default function Sidebar() {

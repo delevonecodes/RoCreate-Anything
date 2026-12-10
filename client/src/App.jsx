@@ -4,6 +4,7 @@ import Landing from "./pages/Landing.jsx";
 import GameList from "./pages/GameList.jsx";
 import Player from "./pages/Player.jsx";
 import NotFound from "./pages/NotFound.jsx";
+import Group from "./pages/Group.jsx";
 
 export default function App() {
     return (
@@ -34,6 +35,18 @@ export default function App() {
                             />
                         }
                     />
+                    <Route
+                        path="/earning"
+                        element={
+                            <GameList
+                                key="earning"
+                                sort="earning"
+                                heading="Top Earning"
+                                description="The games generating the most revenue on Roblox."
+                            />
+                        }
+                    />
+                    <Route path="/groups" element={<Group />} />
                     <Route path="/player" element={<Player />} />
                     <Route path="*" element={<NotFound />} />
                 </Routes>

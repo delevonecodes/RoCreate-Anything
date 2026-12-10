@@ -7,17 +7,7 @@ const PORT = 3000;
 const CLIENT_DIST = path.join(__dirname, "client", "dist");
 
 // The React app (built with `npm run build`) is served from client/dist.
-// index: false on public/ so "/" goes to the React app, not the old public/index.html.
 app.use(express.static(CLIENT_DIST));
-app.use(express.static(path.join(__dirname, "public"), { index: false }));
-
-const games = [{ name: "Sample Game" }, { name: "Another Game" }];
-
-app.use(express.json());
-
-app.get("/test", (req, res) => {
-    res.sendFile("test.html", { root: path.join(__dirname, "public", "views") });
-});
 
 // ---------- Roblox helpers ----------
 
@@ -81,7 +71,8 @@ async function getExploreSort(sortId, limit = 48) {
 
 const exploreSorts = {
     top: "top-playing-now",
-    trending: "top-trending"
+    trending: "top-trending",
+    earning: "top-earning",
 };
 
 app.get("/api/explore/:sort", async (req, res) => {
@@ -132,48 +123,37 @@ app.get("/api/players/:id", async (req, res) => {
     }
 });
 
-app.get("/api/games", (req, res) => {
-    res.json(games);
-});
-
-app.post("/api/games", (req, res) => {
-    const game = req.body;
-
-    games.push(game);
-
-    res.status(201).json(game);
-});
-
-app.get("/api/users/:id/games", async (req, res) => {
+app.get("/api/groups/:id", async (req, res) => {
     const id = req.params.id;
 
     if (!/^\d+$/.test(id)) {
-        return res.status(400).json({
-            error: "Invalid user ID"
-        });
+        return res.status(400).json({ error: "Group IDs are numbers only." });
     }
 
     try {
-        const response = await fetch(
-            `https://games.roblox.com/v2/users/${id}/games?accessFilter=Public&limit=50`
+        const userResponse = await fetch(`https://groups.roblox.com/v1/groups/${id}`);
+        if (userResponse.status === 404) {
+            return res.status(404).json({ error: `No Roblox Group with ID ${id}.` });
+        }
+        if (!userResponse.ok) throw new Error(`Group lookup failed (${userResponse.status})`);
+        const group = await userResponse.json();
+
+        const gamesData = await fetchJson(
+            `https://games.roblox.com/v2/groups/${id}/games?accessFilter=Public&limit=50`
+        );
+        const games = await attachIcons(
+            gamesData.data.map((g) => ({
+                universeId: g.id,
+                rootPlaceId: g.rootPlace.id,
+                name: g.name,
+                visits: g.placeVisits
+            }))
         );
 
-        if (!response.ok) {
-            return res.status(response.status).json({
-                error: "Roblox API request failed"
-            });
-        }
-
-        const data = await response.json();
-
-        res.json(data);
-
+        res.json({ group, games });
     } catch (error) {
         console.error(error);
-
-        res.status(502).json({
-            error: "Failed to connect to Roblox"
-        });
+        res.status(502).json({ error: "Couldn't reach Roblox. Try again shortly." });
     }
 });
 
