@@ -6,12 +6,20 @@
   "version": "1.0.0",
   "description": "",
   "main": "hello.js",
-  "devDependencies": {},
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node server.js",
+    "server": "node --watch server.js",
+    "client": "npm --prefix client run dev",
+    "dev": "concurrently -n server,client -c blue,magenta \"npm run server\" \"npm run client\"",
+    "build": "npm --prefix client run build",
+    "postinstall": "npm --prefix client install"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "type": "commonjs"
+  "type": "commonjs",
+  "devDependencies": {
+    "concurrently": "^10.1.0"
+  }
 }
