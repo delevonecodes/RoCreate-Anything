@@ -41,6 +41,7 @@ function rating(up, down) {
 }
 
 // Gets a sort from Roblox's Explore page, e.g. "top-trending" or "top-playing-now"
+/*
 async function getExploreSort(sortId, limit = 48) {
     const cached = sortCache.get(sortId);
     if (cached && Date.now() - cached.time < CACHE_MS) return cached.games;
@@ -51,6 +52,32 @@ async function getExploreSort(sortId, limit = 48) {
 
     const sort = data.sorts.find((s) => s.sortId === sortId);
     const raw = (sort?.games ?? []).filter((g) => !g.isSponsored).slice(0, limit);
+
+    const games = await attachIcons(
+        raw.map((g) => ({
+            universeId: g.universeId,
+            rootPlaceId: g.rootPlaceId,
+            name: g.name,
+            genre: g.genreL1,
+            playerCount: g.playerCount,
+            rating: rating(g.totalUpVotes, g.totalDownVotes)
+        }))
+    );
+
+    sortCache.set(sortId, { time: Date.now(), games });
+    return games;
+}
+*/
+async function getExploreSort(sortId, limit = 48) {
+    const cached = sortCache.get(sortId);
+    if (cached && Date.now() - cached.time < CACHE_MS) return cached.games;
+
+    const data = await fetchJson(
+        `https://apis.roblox.com/explore-api/v1/get-sort-content?sessionId=rca&sortId=${sortId}`
+    );
+
+    const sort = data.games;
+    const raw = (sort ?? []).filter((g) => !g.isSponsored).slice(0, limit);
 
     const games = await attachIcons(
         raw.map((g) => ({
